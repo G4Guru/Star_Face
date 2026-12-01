@@ -1,7 +1,7 @@
 # Star Face – 3D Showcase Display (static site, no database)
 
 Pages
-- `/`        → TV display (3D + auto-scroll loop + testimonials carousel + 10 s live pop-up)
+- `/`        → TV display (barber-shop theme: animated scissors, brush & comb + auto-scroll loop that pauses at the testimonials and plays each one before moving on + testimonials carousel + 10 s live pop-up)
 - `/review`  → phone review form (what the QR opens)
 - `/qr`      → printable counter QR card (auto-points to your live domain)
 
@@ -28,3 +28,7 @@ Press **X** to remove the testimonial currently shown (e.g. an unwanted review).
    https://ntfy.sh/TOPIC/json?poll=1&since=all
    - Your review is listed there → the phone works; the problem is the TV's connection to ntfy.sh.
    - Not listed → the phone could not reach ntfy.sh (the form now shows an error code).
+
+## Scroll diagnostics
+Press **D** on the TV keyboard: a second status line shows scroll position, state and fps.
+Scroll speed/pauses: top of the last `<script>` in `public/index.html` (SPEED, END_PAUSE, START_PAUSE).
