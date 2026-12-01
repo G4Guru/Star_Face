@@ -34,8 +34,8 @@ b.onclick=function(){var t=document.getElementById('tx').value.trim();
  try{var last=+localStorage.getItem('sf_last')||0;if(Date.now()-last<30000){m.textContent='Please wait a few seconds before posting again.';return}}catch(e){}
  b.disabled=true;m.textContent='Sending…';
  fetch(SF.relay+'/'+SF.topic,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:document.getElementById('nm').value,text:t,stars:n})})
- .then(function(x){if(!x.ok)throw 0;try{localStorage.setItem('sf_last',Date.now())}catch(e){}document.getElementById('box').innerHTML='<h1>Thank you! 💖</h1><p>Your review is now on the screen.</p>'})
- .catch(function(){m.textContent='Could not submit. Please try again.';b.disabled=false})};
+ .then(function(x){if(!x.ok)throw x.status;try{localStorage.setItem('sf_last',Date.now())}catch(e){}document.getElementById('box').innerHTML='<h1>Thank you! 💖</h1><p>Your review is now on the screen.</p>'})
+ .catch(function(e){m.textContent='Could not submit (error '+e+'). Please try again.';b.disabled=false})};
 </script>
 </body>
 </html>

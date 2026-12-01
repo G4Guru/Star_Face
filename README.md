@@ -21,3 +21,10 @@ Press **X** to remove the testimonial currently shown (e.g. an unwanted review).
 
 ## Tweak
 `CONFIG` at the top of the script in `public/index.html`: scroll speed, pop-up seconds, carousel seconds.
+
+## If a review does not show on the TV
+1. On the TV press **D** to show a status line (live / poll / saved count).
+2. After submitting a review, open this in any browser (replace TOPIC with the value in `public/config.js`):
+   https://ntfy.sh/TOPIC/json?poll=1&since=all
+   - Your review is listed there → the phone works; the problem is the TV's connection to ntfy.sh.
+   - Not listed → the phone could not reach ntfy.sh (the form now shows an error code).
