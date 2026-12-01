@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Star Face Salon</title>
+<style>
+:root{--bg:#0d0a0f;--card:#1a141c;--ink:#f6efe6;--mut:#b9aebb;--gold:#e6c27a;--rose:#e0709a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow-x:hidden;cursor:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8vh 6vw;text-align:center}
+h1{font-size:clamp(3rem,10vw,8rem);letter-spacing:.08em;background:linear-gradient(90deg,var(--gold),var(--rose),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:200%}}
+h2{font-size:clamp(2rem,5vw,3.5rem);color:var(--gold);margin-bottom:5vh;letter-spacing:.06em}
+p.sub{font-size:clamp(1rem,2.2vw,1.6rem);color:var(--mut);margin-top:2vh;letter-spacing:.3em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;width:100%;max-width:1100px;perspective:1000px}
+.card{background:var(--card);border:1px solid #3a2e3d;border-radius:18px;padding:32px 20px;animation:fl 5s ease-in-out infinite;box-shadow:0 20px 40px #0008}
+.card:nth-child(2n){animation-delay:-1.5s}.card:nth-child(3n){animation-delay:-3s}
+@keyframes fl{50%{transform:rotateY(14deg) rotateX(-6deg) translateY(-10px)}}
+.card b{display:block;font-size:2.6rem;margin-bottom:10px}
+.card h3{color:var(--gold);margin-bottom:8px}.card span{color:var(--mut);font-size:.95rem}
+.wall{width:100%;max-width:1200px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;text-align:left;perspective:900px}
+.rc{background:var(--card);border-left:4px solid var(--gold);border-radius:12px;padding:26px 28px;font-size:1.2rem;line-height:1.5}
+.rc.new{animation:in .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes in{from{opacity:0;transform:translateX(80px) rotateY(-50deg)}}
+.st{color:var(--gold);letter-spacing:3px}.rc .st{font-size:1.4rem;margin-bottom:8px}
+.rc small{display:block;margin-top:12px;color:var(--gold);font-size:1rem}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);font-style:italic}
+footer{position:relative;z-index:1;padding:12vh 6vw;text-align:center;color:var(--mut);background:linear-gradient(transparent,#000a);min-height:60vh;display:flex;flex-direction:column;justify-content:center;gap:10px}
+footer h2{margin-bottom:2vh}
+#pop{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#000a;backdrop-filter:blur(6px);perspective:1200px}
+#pop.on{display:flex}
+#pc{max-width:min(90vw,760px);background:linear-gradient(135deg,#2a1d2e,#1a141c);border:2px solid var(--gold);border-radius:28px;padding:48px;text-align:center;animation:pp 1s cubic-bezier(.2,1.3,.4,1);box-shadow:0 0 120px #e6c27a55}
+@keyframes pp{from{opacity:0;transform:rotateX(70deg) scale(.4)}}
+#pc .st{font-size:3rem}#pc q{display:block;font-size:clamp(1.4rem,3.5vw,2.4rem);margin:24px 0;line-height:1.4;quotes:none}
+#pc b{color:var(--gold);font-size:1.5rem}#pc small{display:block;margin-top:10px;color:var(--mut)}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<section><h1>STAR FACE</h1><p class="sub">Hair · Grooming · Facials</p></section>
+<section>
+<h2>Our Services</h2>
+<div class="grid">
+<div class="card"><b>✂️</b><h3>Hair Cutting</h3><span>Sharp, clean &amp; modern cuts</span></div>
+<div class="card"><b>🧔</b><h3>Shave / Beard</h3><span>Precision shave &amp; beard styling</span></div>
+<div class="card"><b>🎨</b><h3>Hair Coloring</h3><span>Rich colour &amp; fresh looks</span></div>
+<div class="card"><b>🧖</b><h3>Facials</h3><span>Glow, cleanse &amp; refresh</span></div>
+<div class="card"><b>💈</b><h3>Men's Grooming</h3><span>Complete grooming for men</span></div>
+<div class="card"><b>🚿</b><h3>Hair Wash</h3><span>Relaxing wash &amp; care</span></div>
+</div>
+</section>
+<section>
+<h2>What Our Clients Say</h2>
+<div class="wall" id="wall"><p class="empty">Be the first to share your experience…</p></div>
+</section>
+</main>
+<footer>
+<h2>Star Face</h2>
+<p>Owner: Tahir Nadeem</p>
+<p>📞 +966 59 671 1338</p>
+<p>📍 H635+9HM Aziziyah, Jeddah, Saudi Arabia</p>
+<p>Thank you for visiting ✨</p>
+</footer>
+<div id="pop"><div id="pc"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var CONFIG={speed:60,endPause:4000,startPause:2000,pollMs:3000,popupMs:7000,wallSize:6};
+var wall=document.getElementById('wall');
+function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+/* Testimonials + live popup */
+function render(list){wall.textContent='';
+ if(!list.length){wall.appendChild(el('p','empty','Be the first to share your experience…'));return}
+ list.slice(0,CONFIG.wallSize).forEach(function(r){var d=el('div','rc');
+  d.appendChild(el('div','st',stars(r.stars)));d.appendChild(el('div','',r.text));d.appendChild(el('small','','— '+r.name));wall.appendChild(d)})}
+var pop=document.getElementById('pop'),pc=document.getElementById('pc'),queue=[],showing=false;
+function popup(r){queue.push(r);if(!showing)next()}
+function next(){var r=queue.shift();if(!r){showing=false;pop.classList.remove('on');return}
+ showing=true;pc.textContent='';pc.appendChild(el('div','st',stars(r.stars)));
+ pc.appendChild(el('q','','“'+r.text+'”'));pc.appendChild(el('b','',r.name));pc.appendChild(el('small','','just now'));
+ pc.style.animation='none';void pc.offsetWidth;pc.style.animation='';pop.classList.add('on');setTimeout(next,CONFIG.popupMs)}
+
+var seen=null,sig='';
+function poll(){fetch('/api/reviews',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+ var list=j.reviews||[];
+ if(seen===null){seen={};list.forEach(function(x){seen[x.id]=1})}
+ else{list.slice().reverse().forEach(function(x){if(!seen[x.id]){seen[x.id]=1;popup(x)}})}
+ var s=list.map(function(x){return x.id}).join(',');if(s!==sig){sig=s;render(list)}
+}).catch(function(){})}
+poll();setInterval(poll,CONFIG.pollMs);
+
+/* 3D background */
+if(window.THREE){
+ var cv=document.getElementById('bg'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,100);
+ C.position.z=9;R.setPixelRatio(Math.min(devicePixelRatio,2));
+ S.add(new THREE.AmbientLight(0xffffff,.5));var L=new THREE.PointLight(0xe6c27a,2,50);L.position.set(5,5,8);S.add(L);
+ var L2=new THREE.PointLight(0xe0709a,2,50);L2.position.set(-6,-3,6);S.add(L2);
+ var knot=new THREE.Mesh(new THREE.TorusKnotGeometry(1.8,.5,160,24),new THREE.MeshStandardMaterial({color:0xe6c27a,metalness:.9,roughness:.25}));S.add(knot);
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.04,12,120),new THREE.MeshStandardMaterial({color:0xe0709a,metalness:.8,roughness:.3}));S.add(ring);
+ var pts=[];for(var i=0;i<400;i++)pts.push((Math.random()-.5)*30,(Math.random()-.5)*30,(Math.random()-.5)*20);
+ var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ var P=new THREE.Points(pg,new THREE.PointsMaterial({color:0xf6efe6,size:.05}));S.add(P);
+ function rs(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}rs();addEventListener('resize',rs);
+ (function loop(t){requestAnimationFrame(loop);t*=.001;
+  var max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;
+  knot.rotation.x=t*.4+p*6;knot.rotation.y=t*.5;ring.rotation.x=t*.3+p*4;ring.rotation.y=t*.2;
+  knot.position.x=Math.sin(p*Math.PI*2)*3;knot.position.y=Math.cos(t*.6)*.4;
+  P.rotation.y=t*.03;C.position.y=-p*2;R.render(S,C)})(0)}
+
+/* Auto scroll: top -> bottom, pause at footer, back to top, repeat */
+var hold=0,last=0,pos=0,state='go';
+function step(t){requestAnimationFrame(step);var dt=Math.min(t-last,50);last=t;
+ var max=document.documentElement.scrollHeight-innerHeight;
+ if(state==='go'){pos+=CONFIG.speed*dt/1000;if(pos>=max){pos=max;state='endhold';hold=t}scrollTo(0,pos)}
+ else if(state==='endhold'&&t-hold>CONFIG.endPause){pos=0;scrollTo({top:0,behavior:'smooth'});state='rising';hold=t}
+ else if(state==='rising'&&(scrollY<2||t-hold>2500)){pos=0;state='starthold';hold=t}
+ else if(state==='starthold'&&t-hold>CONFIG.startPause){state='go'}}
+requestAnimationFrame(step);
+
+/* Keep the display awake (where supported) */
+function wake(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}catch(e){}}
+wake();document.addEventListener('visibilitychange',function(){if(!document.hidden)wake()});
+})();
+</script>
+</body>
+</html>
