@@ -21,13 +21,16 @@ p.sub{font-size:clamp(1rem,2.2vw,1.6rem);color:var(--mut);margin-top:2vh;letter-
 @keyframes fl{50%{transform:rotateY(14deg) rotateX(-6deg) translateY(-10px)}}
 .card b{display:block;font-size:2.6rem;margin-bottom:10px}
 .card h3{color:var(--gold);margin-bottom:8px}.card span{color:var(--mut);font-size:.95rem}
-.wall{width:100%;max-width:1200px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;text-align:left;perspective:900px}
-.rc{background:var(--card);border-left:4px solid var(--gold);border-radius:12px;padding:26px 28px;font-size:1.2rem;line-height:1.5}
-.rc.new{animation:in .9s cubic-bezier(.2,1.4,.4,1)}
-@keyframes in{from{opacity:0;transform:translateX(80px) rotateY(-50deg)}}
-.st{color:var(--gold);letter-spacing:3px}.rc .st{font-size:1.4rem;margin-bottom:8px}
-.rc small{display:block;margin-top:12px;color:var(--gold);font-size:1rem}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);font-style:italic}
+.car{width:100%;max-width:900px;perspective:1200px}
+.stage{display:grid}
+.slide{grid-area:1/1;background:var(--card);border:1px solid #3a2e3d;border-top:4px solid var(--gold);border-radius:22px;padding:36px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;transform:rotateY(70deg) scale(.85);transition:opacity .9s,transform .9s;pointer-events:none;box-shadow:0 20px 50px #0008}
+.slide.on{opacity:1;transform:none}
+.slide q{font-size:clamp(1.1rem,2.3vw,1.7rem);line-height:1.5;quotes:none}
+.slide small{color:var(--gold);font-size:1.15rem}
+.st{color:var(--gold);letter-spacing:3px}.slide .st{font-size:1.9rem}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:24px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#4a3a4d;transition:.4s}.dots i.on{background:var(--gold);transform:scale(1.4)}
+.empty{color:var(--mut);font-style:italic}
 footer{position:relative;z-index:1;padding:12vh 6vw;text-align:center;color:var(--mut);background:linear-gradient(transparent,#000a);min-height:60vh;display:flex;flex-direction:column;justify-content:center;gap:10px}
 footer h2{margin-bottom:2vh}
 #pop{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#000a;backdrop-filter:blur(6px);perspective:1200px}
@@ -55,7 +58,7 @@ footer h2{margin-bottom:2vh}
 </section>
 <section>
 <h2>What Our Clients Say</h2>
-<div class="wall" id="wall"><p class="empty">Be the first to share your experience…</p></div>
+<div class="car"><div class="stage" id="stage"></div><div class="dots" id="dots"></div></div>
 </section>
 </main>
 <footer>
@@ -67,19 +70,38 @@ footer h2{margin-bottom:2vh}
 </footer>
 <div id="pop"><div id="pc"></div></div>
 
+<script src="/config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
-var CONFIG={speed:60,endPause:4000,startPause:2000,pollMs:3000,popupMs:7000,wallSize:6};
-var wall=document.getElementById('wall');
+var CONFIG={speed:60,endPause:4000,startPause:2000,popupMs:10000,carouselMs:5000,maxSlides:12};
+var stage=document.getElementById('stage'),dots=document.getElementById('dots');
 function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
-/* Testimonials + live popup */
-function render(list){wall.textContent='';
- if(!list.length){wall.appendChild(el('p','empty','Be the first to share your experience…'));return}
- list.slice(0,CONFIG.wallSize).forEach(function(r){var d=el('div','rc');
-  d.appendChild(el('div','st',stars(r.stars)));d.appendChild(el('div','',r.text));d.appendChild(el('small','','— '+r.name));wall.appendChild(d)})}
+/* Reviews arrive through a free public relay (ntfy.sh) – no database. The TV keeps them in its own browser storage. */
+var URL_=SF.relay+'/'+SF.topic,store=[],hidden={},seen={},cur=0;
+try{store=JSON.parse(localStorage.getItem('sf_reviews')||'[]');hidden=JSON.parse(localStorage.getItem('sf_hidden')||'{}')}catch(e){}
+store.forEach(function(r){seen[r.id]=1});
+function save(){try{localStorage.setItem('sf_reviews',JSON.stringify(store.slice(0,50)));localStorage.setItem('sf_hidden',JSON.stringify(hidden))}catch(e){}}
+function parse(m){if(!m||m.event!=='message')return null;var d;try{d=JSON.parse(m.message)}catch(e){return null}
+ var t=String(d.text||'').replace(/\s+/g,' ').trim().slice(0,240);if(t.length<3)return null;
+ return{id:m.id,name:String(d.name||'').trim().slice(0,40)||'Guest',text:t,stars:Math.max(1,Math.min(5,parseInt(d.stars,10)||5))}}
+function ingest(m,announce){var r=parse(m);if(!r||seen[r.id]||hidden[r.id])return;seen[r.id]=1;store.unshift(r);store=store.slice(0,50);save();build();if(announce)popup(r)}
+
+/* Testimonials carousel */
+function list(){return store.filter(function(r){return!hidden[r.id]}).slice(0,CONFIG.maxSlides)}
+function show(i){var s=stage.children,d=dots.children;cur=i;for(var k=0;k<s.length;k++){s[k].classList.toggle('on',k===i);d[k].classList.toggle('on',k===i)}}
+function build(){var l=list();stage.textContent='';dots.textContent='';
+ if(!l.length){stage.appendChild(el('p','empty','Be the first to share your experience…'));stage.firstChild.style.gridArea='1/1';stage.firstChild.style.textAlign='center';return}
+ l.forEach(function(r){var d=el('div','slide');d.appendChild(el('div','st',stars(r.stars)));d.appendChild(el('q','','“'+r.text+'”'));d.appendChild(el('small','','— '+r.name));stage.appendChild(d);dots.appendChild(el('i'))});
+ show(0)}
+setInterval(function(){var n=stage.children.length;if(n>1&&stage.firstChild.className.indexOf('slide')>-1)show((cur+1)%n)},CONFIG.carouselMs);
+build();
+/* Press X on the TV keyboard to remove the testimonial currently shown */
+addEventListener('keydown',function(e){if(e.key==='x'||e.key==='X'){var l=list();if(l[cur]){hidden[l[cur].id]=1;save();build()}}});
+
+/* Pop-up for new reviews (10 s) */
 var pop=document.getElementById('pop'),pc=document.getElementById('pc'),queue=[],showing=false;
 function popup(r){queue.push(r);if(!showing)next()}
 function next(){var r=queue.shift();if(!r){showing=false;pop.classList.remove('on');return}
@@ -87,14 +109,13 @@ function next(){var r=queue.shift();if(!r){showing=false;pop.classList.remove('o
  pc.appendChild(el('q','','“'+r.text+'”'));pc.appendChild(el('b','',r.name));pc.appendChild(el('small','','just now'));
  pc.style.animation='none';void pc.offsetWidth;pc.style.animation='';pop.classList.add('on');setTimeout(next,CONFIG.popupMs)}
 
-var seen=null,sig='';
-function poll(){fetch('/api/reviews',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
- var list=j.reviews||[];
- if(seen===null){seen={};list.forEach(function(x){seen[x.id]=1})}
- else{list.slice().reverse().forEach(function(x){if(!seen[x.id]){seen[x.id]=1;popup(x)}})}
- var s=list.map(function(x){return x.id}).join(',');if(s!==sig){sig=s;render(list)}
-}).catch(function(){})}
-poll();setInterval(poll,CONFIG.pollMs);
+/* Live connection + catch-up of reviews sent while the TV was off (relay keeps ~12 h) */
+function history(announce){fetch(URL_+'/json?poll=1&since=all').then(function(r){return r.text()}).then(function(t){
+ t.split('\n').forEach(function(l){if(l.trim()){try{ingest(JSON.parse(l),announce)}catch(e){}}})}).catch(function(){})}
+var first=true;
+(function connect(){var es=new EventSource(URL_+'/sse');
+ es.onopen=function(){history(!first);first=false};
+ es.onmessage=function(e){try{ingest(JSON.parse(e.data),true)}catch(x){}}})();
 
 /* 3D background */
 if(window.THREE){

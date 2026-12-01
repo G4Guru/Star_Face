@@ -24,18 +24,18 @@ button:disabled{opacity:.6}#msg{color:var(--gold);min-height:1.4em}
 <button id="go">Submit Review</button>
 <p id="msg"></p>
 </div>
+<script src="/config.js"></script>
 <script>
 var n=5,sb=document.getElementById('stars'),m=document.getElementById('msg'),b=document.getElementById('go');
 function paint(){sb.textContent='';for(var i=1;i<=5;i++){(function(i){var s=document.createElement('span');s.textContent='★';if(i<=n)s.className='a';s.onclick=function(){n=i;paint()};sb.appendChild(s)})(i)}}
 paint();
 b.onclick=function(){var t=document.getElementById('tx').value.trim();
  if(t.length<3){m.textContent='Please write a few words.';return}
+ try{var last=+localStorage.getItem('sf_last')||0;if(Date.now()-last<30000){m.textContent='Please wait a few seconds before posting again.';return}}catch(e){}
  b.disabled=true;m.textContent='Sending…';
- fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('nm').value,text:t,stars:n})})
- .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
- .then(function(x){if(x.ok){document.getElementById('box').innerHTML='<h1>Thank you! 💖</h1><p>Your review is now on the screen.</p>'}
-  else{m.textContent=x.j.error||'Could not submit.';b.disabled=false}})
- .catch(function(){m.textContent='Network error. Please try again.';b.disabled=false})};
+ fetch(SF.relay+'/'+SF.topic,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:document.getElementById('nm').value,text:t,stars:n})})
+ .then(function(x){if(!x.ok)throw 0;try{localStorage.setItem('sf_last',Date.now())}catch(e){}document.getElementById('box').innerHTML='<h1>Thank you! 💖</h1><p>Your review is now on the screen.</p>'})
+ .catch(function(){m.textContent='Could not submit. Please try again.';b.disabled=false})};
 </script>
 </body>
 </html>
