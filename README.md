@@ -1,24 +1,23 @@
-# Star Face – 3D Showcase Display (Vercel)
+# Star Face – 3D Showcase Display (static site, no database)
 
 Pages
-- `/`        → TV / showcase display (3D + auto-scroll loop + live testimonials)
-- `/review`  → phone review form (what the counter QR opens)
+- `/`        → TV display (3D + auto-scroll loop + testimonials carousel + 10 s live pop-up)
+- `/review`  → phone review form (what the QR opens)
 - `/qr`      → printable counter QR card (auto-points to your live domain)
-- `/api/reviews` → GET list, POST new review, DELETE (admin) – Vercel Function
 
-## Deploy
-1. Push this folder to a GitHub repo, then Vercel → Add New → Project → import it.
-   (Framework preset: Other. No build command needed.)
-2. Project → Storage (or Marketplace) → add **Upstash Redis** and connect it to the project.
-   It auto-adds the env vars `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_*`).
-3. Optional: add env var `ADMIN_KEY` (any secret) to enable deleting reviews.
-4. Redeploy. Open `/qr` on your live domain, print it, place it at the counter.
-5. Open `/` on the TV, press F11 (fullscreen).
+## Deploy on Vercel
+1. Push this folder to GitHub → Vercel → Add New → Project → import. Framework preset: Other. No build, no env vars.
+2. Open `/qr` on your live domain, print it, put it at the counter.
+3. Open `/` on the TV (F11 fullscreen). Always use the same browser on the TV – it keeps the testimonials.
 
-## Delete an unwanted review
-curl -X DELETE "https://YOUR-DOMAIN/api/reviews?id=REVIEW_ID" -H "x-admin-key: YOUR_ADMIN_KEY"
-(Review ids appear in the GET /api/reviews response.)
+## How it works
+No database. Reviews travel through the free public relay ntfy.sh using a private random topic
+(set in `public/config.js` – change it to your own long random text before going live).
+The TV stores testimonials in its own browser storage. If the TV was off, it catches up on reviews
+from the last ~12 hours when it reconnects.
+
+## TV keyboard
+Press **X** to remove the testimonial currently shown (e.g. an unwanted review).
 
 ## Tweak
-Top of the script in `public/index.html`: `CONFIG` (scroll speed, pauses, popup time, testimonials shown).
-Edit salon name, services, hours and phone directly in the HTML.
+`CONFIG` at the top of the script in `public/index.html`: scroll speed, pop-up seconds, carousel seconds.
